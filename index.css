@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-gray-100;
+  }
+}
+
+.markdown-body {
+  @apply text-gray-800 leading-relaxed;
+}
+
+.markdown-body h1 { @apply text-2xl font-bold mb-4 mt-6; }
+.markdown-body h2 { @apply text-xl font-bold mb-3 mt-5; }
+.markdown-body p { @apply mb-4; }
+.markdown-body ul { @apply list-disc ms-6 mb-4; }
+.markdown-body ol { @apply list-decimal ms-6 mb-4; }
+.markdown-body li { @apply mb-1; }

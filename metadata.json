@@ -1,0 +1,5 @@
+{
+  "name": "Ume taha Quran Academy",
+  "description": "Management system for Ume taha Quran Academy, featuring dedicated login portals for Management and Students.",
+  "requestFramePermissions": ["camera"]
+}
