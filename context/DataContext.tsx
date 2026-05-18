@@ -181,34 +181,61 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const createData = async (sheetName: string, payload: any) => {
     let finalPayload = { ...payload };
-    if (sheetName === studentSheetName) {
-        // Map internal names to requested sheet headers
-        const { courseName, ...rest } = payload;
-        finalPayload = { ...rest, coursename: courseName };
+    const sheetNameLower = sheetName.toLowerCase();
+    
+    if (sheetNameLower === studentSheetName.toLowerCase() || sheetNameLower === 'students') {
+        const val = payload.courseName || payload.coursename || '';
+        finalPayload.coursename = val;
+        finalPayload.Coursename = val;
+        finalPayload.courseName = val;
+        finalPayload['Course Name'] = val;
+        
+        const cVal = payload.camps || payload.Camps || '';
+        finalPayload.camps = cVal;
+        finalPayload.Camps = cVal;
     }
-    if (sheetName === 'fees' || sheetName === 'Fees') {
-        const { courseName, ...rest } = payload;
-        finalPayload = { ...rest, Course: courseName };
+    
+    if (sheetNameLower === 'fees') {
+        const val = payload.courseName || payload.Course || '';
+        finalPayload.Course = val;
+        finalPayload.course = val;
+        finalPayload.courseName = val;
+        finalPayload.CourseName = val;
     }
+
     const result = await createRecord(finalPayload, sheetName);
     await fetchData();
-    return result;
+    // Return original payload merged with result (to get generated ID if exists)
+    return { ...payload, ...result };
   };
 
   const updateData = async (sheetName: string, payload: any) => {
     let finalPayload = { ...payload };
-    if (sheetName === studentSheetName) {
-        // Map internal names to requested sheet headers
-        const { courseName, ...rest } = payload;
-        finalPayload = { ...rest, coursename: courseName };
+    const sheetNameLower = sheetName.toLowerCase();
+
+    if (sheetNameLower === studentSheetName.toLowerCase() || sheetNameLower === 'students') {
+        const val = payload.courseName || payload.coursename || '';
+        finalPayload.coursename = val;
+        finalPayload.Coursename = val;
+        finalPayload.courseName = val;
+        finalPayload['Course Name'] = val;
+        
+        const cVal = payload.camps || payload.Camps || '';
+        finalPayload.camps = cVal;
+        finalPayload.Camps = cVal;
     }
-    if (sheetName === 'fees' || sheetName === 'Fees') {
-        const { courseName, ...rest } = payload;
-        finalPayload = { ...rest, Course: courseName };
+    
+    if (sheetNameLower === 'fees') {
+        const val = payload.courseName || payload.Course || '';
+        finalPayload.Course = val;
+        finalPayload.course = val;
+        finalPayload.courseName = val;
+        finalPayload.CourseName = val;
     }
+
     const result = await updateRecord(finalPayload, sheetName);
     await fetchData();
-    return result;
+    return { ...payload, ...result };
   };
 
   const deleteData = async (sheetName: string, id: string) => {

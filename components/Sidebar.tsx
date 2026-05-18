@@ -64,9 +64,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView, onC
                         </h1>
                     </div>
                     {currentUser && (
-                        <p className="text-[10px] text-gray-400 ms-12 -mt-1 font-mono uppercase tracking-widest">
-                            {currentUser.role}
-                        </p>
+                        <div className="ms-12 -mt-1 flex flex-col">
+                            <p className="text-[10px] text-gray-400 font-mono uppercase tracking-widest leading-none">
+                                {currentUser.role}
+                            </p>
+                            <p className="text-[8px] text-green-600 font-black italic mt-0.5 leading-none">
+                                Login as ({currentUser.UserID || currentUser.id})
+                            </p>
+                        </div>
                     )}
                 </div>
                 <button onClick={onClose} className="lg:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-md">
