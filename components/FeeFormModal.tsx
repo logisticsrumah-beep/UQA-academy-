@@ -15,9 +15,11 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
   const { t, language } = useTranslation();
   const { settings, workshops, fees } = useData();
 
-  const studentCourse = useMemo(() => 
-    workshops.find(w => w.subName === student.classType),
-  [workshops, student.classType]);
+  const firstCourse = useMemo(() => {
+    if (!student.courseName) return null;
+    const names = student.courseName.split(',').map(c => c.trim().toLowerCase());
+    return workshops.find(w => names.includes(w.subName.toLowerCase())) || null;
+  }, [workshops, student.courseName]);
 
   const studentFees = useMemo(() => 
     fees.filter(f => f.studentId === student.id),
@@ -64,16 +66,16 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
 
   // Calculate fees
   const feeDetails = useMemo(() => {
-    const monthlyFee = parseFloat(String(studentCourse?.Monthlyfee || settings?.monthlyFee || '0'));
+    const monthlyFee = parseFloat(String(firstCourse?.Monthlyfee || settings?.monthlyFee || '0'));
     const admissionFee = parseFloat(String(settings?.admissionFee || '500'));
-    const discount = parseFloat(String(studentCourse?.DIscountamount || '0'));
+    const discount = parseFloat(String(firstCourse?.DIscountamount || '0'));
     return calculateFeeDetails(student.admissionDate, monthlyFee, admissionFee, discount);
-  }, [student.admissionDate, studentCourse, settings]);
+  }, [student.admissionDate, firstCourse, settings]);
 
   useEffect(() => {
     if (selectedFees.length > 0) {
         let total = 0;
-        const netMonthlyFee = parseFloat(String(studentCourse?.netAmount || studentCourse?.Monthlyfee || settings?.monthlyFee || '0'));
+        const netMonthlyFee = parseFloat(String(firstCourse?.netAmount || firstCourse?.Monthlyfee || settings?.monthlyFee || '0'));
         const admissionFee = parseFloat(String(settings?.admissionFee || '500'));
         
         // Check if student has already paid a Monthly Fee
@@ -109,7 +111,7 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
             setReceiptNumber(incrementId(settings.lastReceiptNumber!));
         });
     }
-  }, [selectedFees, settings, studentCourse, studentFees, feeDetails, student.studentType]);
+  }, [selectedFees, settings, firstCourse, studentFees, feeDetails, student.studentType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,6 +151,7 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
         date,
         time: new Date().toLocaleTimeString(),
         month,
+        courseName: student.courseName,
         receivingId: receiptNumber,
         receiptNumber: receiptNumber,
         feeType: feeTypeStr,
@@ -159,7 +162,7 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
         transactionId,
         remarks: JSON.stringify({
             admissionFee: selectedFees.includes('Admission Fee') ? feeDetails.admissionFee : 0,
-            monthlyFee: selectedFees.includes('Monthly Fee') ? (!hasPaidMonthly ? feeDetails.proRatedMonthlyFee : parseFloat(String(studentCourse?.netAmount || studentCourse?.Monthlyfee || settings?.monthlyFee || '0'))) : 0,
+            monthlyFee: selectedFees.includes('Monthly Fee') ? (!hasPaidMonthly ? feeDetails.proRatedMonthlyFee : parseFloat(String(firstCourse?.netAmount || firstCourse?.Monthlyfee || settings?.monthlyFee || '0'))) : 0,
             proRatedMonth: feeDetails.monthName,
             proRatedDays: !hasPaidMonthly ? feeDetails.daysRemaining : 30,
             discount: feeDetails.discount,

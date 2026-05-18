@@ -71,6 +71,7 @@ export interface FeeRecord {
   bankName?: string;
   transactionId?: string;
   remarks?: string;
+  courseName?: string;
   bankAccount?: string;
   receiptNumber?: string;
   requestedAt: string;

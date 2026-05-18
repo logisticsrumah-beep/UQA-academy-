@@ -78,7 +78,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fatherName: v.fatherName || '',
         dob: v.dob || '',
         address: v.address || '',
-        courseName: v.Coursename || v.courseName || '',
+        courseName: v.coursename || v.Coursename || v.courseName || v.Course || '',
         classType: (v.classType === 'Offline' || v.classType === 'Online') ? v.classType : 'Online',
         admissionDate: v.admissionDate || '',
         photo: v.photo || '',
@@ -144,6 +144,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...f,
         id: String(f.id || ''),
         amount: String(f.amount || '0'),
+        courseName: f.Course || f.courseName || f.CourseName || '',
         bankAccount: f['Account #'] || f['Bank/Account'] || f.bankAccount || f.account || '',
       }));
       setFees(parsedFees);
@@ -179,13 +180,33 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [fetchData]);
 
   const createData = async (sheetName: string, payload: any) => {
-    const result = await createRecord(payload, sheetName);
+    let finalPayload = { ...payload };
+    if (sheetName === studentSheetName) {
+        // Map internal names to requested sheet headers
+        const { courseName, ...rest } = payload;
+        finalPayload = { ...rest, coursename: courseName };
+    }
+    if (sheetName === 'fees' || sheetName === 'Fees') {
+        const { courseName, ...rest } = payload;
+        finalPayload = { ...rest, Course: courseName };
+    }
+    const result = await createRecord(finalPayload, sheetName);
     await fetchData();
     return result;
   };
 
   const updateData = async (sheetName: string, payload: any) => {
-    const result = await updateRecord(payload, sheetName);
+    let finalPayload = { ...payload };
+    if (sheetName === studentSheetName) {
+        // Map internal names to requested sheet headers
+        const { courseName, ...rest } = payload;
+        finalPayload = { ...rest, coursename: courseName };
+    }
+    if (sheetName === 'fees' || sheetName === 'Fees') {
+        const { courseName, ...rest } = payload;
+        finalPayload = { ...rest, Course: courseName };
+    }
+    const result = await updateRecord(finalPayload, sheetName);
     await fetchData();
     return result;
   };

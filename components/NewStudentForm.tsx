@@ -25,7 +25,7 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
   const [gender, setGender] = useState('Male');
   const [dob, setDob] = useState('');
   const [address, setAddress] = useState('');
-  const [courseName, setCourseName] = useState('');
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   const [classType, setClassType] = useState<'Online' | 'Offline'>('Online');
   const [admissionDate, setAdmissionDate] = useState(new Date().toISOString().split('T')[0]);
   const [photo, setPhoto] = useState('');
@@ -40,6 +40,14 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
 
   const [camps, setCamps] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
+
+  const toggleCourse = (course: string) => {
+    setSelectedCourses(prev => 
+      prev.includes(course) 
+        ? prev.filter(c => c !== course) 
+        : [...prev, course]
+    );
+  };
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -100,7 +108,8 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
         setGender(vehicleToEdit.gender || 'Male');
         setDob(vehicleToEdit.dob || '');
         setAddress(vehicleToEdit.address || '');
-        setCourseName(vehicleToEdit.courseName || '');
+        const courses = vehicleToEdit.courseName ? vehicleToEdit.courseName.split(',').map(c => c.trim()) : [];
+        setSelectedCourses(courses);
         setClassType(vehicleToEdit.classType || 'Online');
         setAdmissionDate(vehicleToEdit.admissionDate || '');
         setPhoto(vehicleToEdit.photo || '');
@@ -138,7 +147,7 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
         fatherName,
         dob,
         address,
-        courseName,
+        courseName: selectedCourses.join(', '),
         classType,
         admissionDate,
         photo,
@@ -316,19 +325,25 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
                 className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">{t('workshops')}</label>
-              <select
-                value={courseName}
-                onChange={(e) => setCourseName(e.target.value)}
-                className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm"
-                required
-              >
-                <option value="">Select Course</option>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-black text-gray-700 mb-2 uppercase tracking-widest">{t('workshops')} (Multi-Select)</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-gray-50 p-4 rounded-2xl border border-gray-100 max-h-40 overflow-y-auto">
                 {workshops.map(w => (
-                    <option key={w.id} value={w.subName}>{w.subName}</option>
+                  <label key={w.id} className={`flex items-center p-2 rounded-xl border transition-all cursor-pointer ${
+                    selectedCourses.includes(w.subName) 
+                      ? 'bg-green-600 border-green-600 text-white shadow-md' 
+                      : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
+                  }`}>
+                    <input 
+                      type="checkbox" 
+                      className="hidden" 
+                      checked={selectedCourses.includes(w.subName)}
+                      onChange={() => toggleCourse(w.subName)}
+                    />
+                    <span className="text-[10px] font-black uppercase truncate">{w.subName}</span>
+                  </label>
                 ))}
-              </select>
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">Class Type</label>

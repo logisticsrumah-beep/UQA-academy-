@@ -1,9 +1,9 @@
 const TABS_CONFIG = {
-  'courses': ['id', 'subName', 'foreman', 'location', 'arabicName'],
-  'students': ['id', 'rollNo', 'name', 'gender', 'fatherName', 'dob', 'address', 'classType', 'admissionDate', 'photo', 'contactPerson', 'relationship', 'contactNumber', 'password', 'Admission status', 'status', 'studentType', 'leaveDate', 'leaveReason', 'behaviorRating', 'performanceFeedback', 'camps'],
+  'courses': ['id', 'subName', 'foreman', 'location', 'arabicName', 'Monthlyfee', 'DIscountperstage', 'DIscountamount', 'netAmount'],
+  'students': ['id', 'rollNo', 'name', 'gender', 'fatherName', 'dob', 'address', 'coursename', 'classType', 'admissionDate', 'photo', 'contactNumber', 'password', 'Admission status', 'status', 'studentType', 'leaveDate', 'leaveReason', 'camps', 'pendingChanges'],
   'attendance': ['id', 'studentId', 'date', 'status', 'approvalStatus'],
   'results': ['id', 'studentId', 'subject', 'marks', 'totalMarks', 'date'],
-  'fees': ['id', 'studentId', 'amount', 'date', 'time', 'month', 'receivingId', 'feeType', 'status', 'paymentMethod', 'bankName', 'transactionId', 'remarks', 'requestedAt', 'approvedAt', 'receiptNumber'],
+  'fees': ['id', 'studentId', 'amount', 'date', 'time', 'month', 'receivingId', 'feeType', 'status', 'paymentMethod', 'bankName', 'transactionId', 'remarks', 'requestedAt', 'approvedAt', 'receiptNumber', 'Course'],
   'users': ['id', 'UserID', 'password', 'role', 'Camps', 'status'],
   'camps': ['id', 'name', 'type', 'siteManager', 'hasClassroom'],
   'setting': ['admissionFee', 'monthlyFee', 'lastRollNumber', 'lastReceiptNumber', 'googleSheetUrl']

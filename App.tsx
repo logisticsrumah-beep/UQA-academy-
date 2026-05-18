@@ -125,6 +125,23 @@ const AppContent: React.FC = () => {
     deleteData,
   } = useData();
 
+  const currentMonthFormatted = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date());
+  
+  const isFeePaidForMonth = (s: Student) => {
+      return fees.some(f => 
+          f.studentId === s.id && 
+          (f.status === 'Approved' || f.status === 'Pending') &&
+          String(f.month || '').trim().toLowerCase() === currentMonthFormatted.trim().toLowerCase() && 
+          (String(f.feeType || '').toLowerCase().includes('monthly fee') || String(f.feeType || '').toLowerCase().includes('all dues'))
+      );
+  };
+
+  const overdueStudents = students.filter(s => 
+      s.studentType === 'Paid' && 
+      (s.status === 'Active' || s.status === 'Unpaid') && 
+      !isFeePaidForMonth(s)
+  );
+
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
@@ -512,17 +529,6 @@ const AppContent: React.FC = () => {
             }
         }
 
-        const currentMonthFormatted = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date());
-        const overdueStudents = students.filter(s => 
-            s.studentType === 'Paid' && 
-            (s.status === 'Active' || s.status === 'Unpaid') && 
-            !fees.some(f => 
-                f.studentId === s.id && 
-                String(f.month || '').trim().toLowerCase() === currentMonthFormatted.trim().toLowerCase() && 
-                (String(f.feeType).toLowerCase() === 'monthly fee' || String(f.feeType).toLowerCase() === 'all dues')
-            )
-        );
-
         return (
             <div className="p-4 md:p-8">
                 <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-6">{t('dashboard_title')}</h1>
@@ -777,16 +783,7 @@ const AppContent: React.FC = () => {
                 </button>
                 <h2 className="text-2xl font-black text-red-600 mb-6">Overdue Fee Details</h2>
                 <div className="space-y-4">
-                    {students.filter(s => {
-                        const currentMonthFormatted = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date());
-                        return s.studentType === 'Paid' && 
-                               (s.status === 'Unpaid' || s.status === 'Active') &&
-                               !fees.some(f => 
-                                   f.studentId === s.id && 
-                                   String(f.month || '').trim().toLowerCase() === currentMonthFormatted.trim().toLowerCase() && 
-                                   (String(f.feeType).toLowerCase() === 'monthly fee' || String(f.feeType).toLowerCase() === 'all dues')
-                               );
-                    }).map((s, index) => (
+                    {overdueStudents.map((s, index) => (
                         <div key={`${s.id}-${index}`} className="flex justify-between items-center p-4 bg-red-50 rounded-lg border border-red-100">
                             <div>
                                 <p className="font-bold text-gray-900">{s.name}</p>

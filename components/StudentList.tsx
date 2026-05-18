@@ -89,12 +89,17 @@ export const StudentList: React.FC<StudentListProps> = ({
   const handleTerminate = async (student: Student) => {
     if (window.confirm(t('confirm_terminate') || `Are you sure you want to terminate ${student.name}?`)) {
       try {
+        const leaveDate = new Date().toISOString().split('T')[0];
         await updateStudent({
           ...student,
           status: 'Terminated',
+          leaveDate: leaveDate,
+          leaveReason: 'Terminated by admin'
         });
+        alert(t('alert_studentTerminated') || `${student.name} has been terminated successfully.`);
       } catch (error) {
         console.error('Failed to terminate student:', error);
+        alert(t('alert_terminateFailed') || 'Failed to terminate student. Please try again.');
       }
     }
   };
@@ -143,8 +148,11 @@ export const StudentList: React.FC<StudentListProps> = ({
       return false;
     }
 
-    if (courseFilter && v.courseName !== courseFilter) {
-      return false;
+    if (courseFilter) {
+      const studentCourses = String(v.courseName || '').split(',').map(c => c.trim().toLowerCase());
+      if (!studentCourses.includes(courseFilter.toLowerCase())) {
+        return false;
+      }
     }
 
     if (classTypeFilter && v.classType !== classTypeFilter) {
@@ -310,7 +318,15 @@ export const StudentList: React.FC<StudentListProps> = ({
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {camps.find(c => String(c.id) === String(vehicle.camps))?.name || vehicle.camps}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-700">{vehicle.courseName || vehicle.classType}</td>
+                        <td className="px-6 py-4 text-sm font-bold text-gray-700">
+                            <div className="flex flex-wrap gap-1 max-w-[150px]">
+                                {String(vehicle.courseName || vehicle.classType).split(',').map((c, i) => (
+                                    <span key={i} className="text-[10px] bg-gray-100 px-1.5 py-0.5 rounded truncate max-w-[100px]">
+                                        {c.trim()}
+                                    </span>
+                                ))}
+                            </div>
+                        </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                             <span className={`px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-tighter ${
                                 vehicle.status === 'Terminated' ? 'bg-red-100 text-red-700' : 
@@ -377,67 +393,108 @@ export const StudentList: React.FC<StudentListProps> = ({
       <div className="md:hidden space-y-4">
         {currentVehicles.length > 0 ? (
             currentVehicles.map((vehicle, index) => (
-                <div key={`${vehicle.id}-${index}`} className="bg-white rounded-xl shadow-md p-4 space-y-3 border-l-4 border-green-600">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <span className="text-xs font-bold text-green-700 uppercase">{vehicle.rollNo}</span>
-                            <h3 className="text-lg font-bold text-gray-900 leading-tight">
-                                {vehicle.name}
-                            </h3>
-                            <p className="text-sm font-medium text-gray-600">{vehicle.classType}</p>
+                <div key={`${vehicle.id}-${index}`} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div className="p-5">
+                        <div className="flex justify-between items-start mb-4">
+                            <div className="flex gap-3">
+                                <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center shrink-0 border border-green-100">
+                                    <span className="text-green-700 font-black text-sm">{vehicle.rollNo?.slice(-2)}</span>
+                                </div>
+                                <div>
+                                    <h3 className="font-black text-gray-900 text-lg leading-none mb-1">{vehicle.name}</h3>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[10px] font-black text-green-600 bg-green-50 px-1.5 py-0.5 rounded uppercase tracking-wider">{vehicle.rollNo}</span>
+                                        <span className="text-[10px] font-bold text-gray-400">•</span>
+                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{vehicle.classType}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
+                                vehicle.status === 'Terminated' ? 'bg-red-50 text-red-600 border border-red-100' : 
+                                vehicle.status === 'Pending' ? 'bg-yellow-50 text-yellow-600 border border-yellow-100' :
+                                vehicle.status === 'New Admission' ? 'bg-blue-50 text-blue-600 border border-blue-100' :
+                                vehicle.status === 'Unpaid' ? 'bg-orange-50 text-orange-600 border border-orange-100' :
+                                'bg-green-50 text-green-600 border border-green-100'
+                            }`}>
+                                {t(
+                                    vehicle.status === 'Terminated' ? 'terminatedStatus' : 
+                                    vehicle.status === 'Pending' ? 'pendingStatus' :
+                                    vehicle.status === 'New Admission' ? 'newAdmissionStatus' :
+                                    vehicle.status === 'Unpaid' ? 'unpaidStatus' :
+                                    'activeStatus'
+                                )}
+                            </div>
                         </div>
-                        <div className="flex space-x-1">
-                            <button onClick={() => setSelectedVehicleId(vehicle.id)} className="p-2 text-green-600 hover:bg-green-50 rounded-full">
-                                <EyeIcon className="h-5 w-5"/>
+
+                        <div className="grid grid-cols-2 gap-y-3 mb-5">
+                            <div>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Courses</p>
+                                <div className="flex flex-wrap gap-1">
+                                    {String(vehicle.courseName || 'General').split(',').map((c, i) => (
+                                        <span key={i} className="text-[10px] font-bold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded">
+                                            {c.trim()}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Location</p>
+                                <p className="text-xs font-bold text-gray-700 truncate">{camps.find(c => String(c.id) === String(vehicle.camps))?.name || vehicle.camps || '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Admission</p>
+                                <p className={`text-xs font-black ${vehicle['Admission status'] === 'Pending' ? 'text-yellow-600' : 'text-green-600'}`}>
+                                    {vehicle['Admission status'] || 'Pending'}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Joined</p>
+                                <p className="text-xs font-bold text-gray-700">{formatDate(vehicle.admissionDate)}</p>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-2 pt-4 border-t border-gray-50">
+                            <button 
+                                onClick={() => setSelectedVehicleId(vehicle.id)}
+                                className="flex-1 flex items-center justify-center gap-2 bg-gray-50 text-gray-700 py-2.5 rounded-xl text-xs font-black hover:bg-gray-100 transition-colors border border-gray-100 shadow-xs"
+                            >
+                                <EyeIcon className="h-4 w-4" />
+                                {t('details')}
                             </button>
-                            <button onClick={() => handleEditClick(vehicle)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-full">
-                                <PencilIcon className="h-5 w-5"/>
+                            <button 
+                                onClick={() => handleEditClick(vehicle)}
+                                className="flex-1 flex items-center justify-center gap-2 bg-blue-50 text-blue-700 py-2.5 rounded-xl text-xs font-black hover:bg-blue-100 transition-colors border border-blue-100 shadow-xs"
+                            >
+                                <PencilIcon className="h-4 w-4" />
+                                {t('edit')}
                             </button>
                         </div>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-500">
-                            {camps.find(c => String(c.id) === String(vehicle.camps))?.name || vehicle.camps || vehicle.address}
-                        </span>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                            vehicle.status === 'Terminated' ? 'bg-red-100 text-red-700' : 
-                            vehicle.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' :
-                            vehicle.status === 'New Admission' ? 'bg-blue-100 text-blue-700' :
-                            vehicle.status === 'Unpaid' ? 'bg-orange-100 text-orange-700' :
-                            'bg-green-100 text-green-700'
-                        }`}>
-                            {t(
-                                vehicle.status === 'Terminated' ? 'terminatedStatus' : 
-                                vehicle.status === 'Pending' ? 'pendingStatus' :
-                                vehicle.status === 'New Admission' ? 'newAdmissionStatus' :
-                                vehicle.status === 'Unpaid' ? 'unpaidStatus' :
-                                'activeStatus'
-                            )}
-                        </span>
-                    </div>
-                    <div className="pt-2 border-t flex flex-wrap justify-between gap-2">
+
+                    {/* Quick Access Actions Bar */}
+                    <div className="bg-gray-50/80 px-2 py-2 flex gap-2 border-t border-gray-100 overflow-x-auto no-scrollbar">
                         <button 
                             onClick={() => setPrintingStudent(vehicle)}
-                            className="flex-1 min-w-[120px] bg-gray-100 text-gray-800 py-2 rounded-lg font-bold text-xs flex items-center justify-center p-2"
+                            className="shrink-0 flex items-center gap-2 bg-white text-gray-600 hover:text-green-600 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border border-gray-200 transition-all active:scale-95 shadow-xs"
                         >
-                            <PrinterIcon className="h-4 w-4 me-1" />
-                            {t('printStudentCard')}
+                            <PrinterIcon className="h-3.5 w-3.5" />
+                            Card
                         </button>
                         {onCreateFee && currentUser?.role !== 'Student' && (
                             <button 
                                 onClick={() => setFeeStudent(vehicle)}
-                                className="flex-1 min-w-[120px] bg-green-100 text-green-700 py-2 rounded-lg font-bold text-xs flex items-center justify-center p-2 border border-green-200"
+                                className="shrink-0 flex items-center gap-2 bg-white text-green-700 hover:bg-green-600 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border border-green-200 transition-all active:scale-95 shadow-xs"
                             >
-                                <CheckIcon className="h-4 w-4 me-1" />
+                                <CheckIcon className="h-3.5 w-3.5" />
                                 {t('payFee')}
                             </button>
                         )}
                         {vehicle.status !== 'Terminated' && currentUser?.role !== 'Student' && (
                             <button 
                                 onClick={() => handleTerminate(vehicle)}
-                                className="flex-1 min-w-[120px] bg-red-50 text-red-700 py-2 rounded-lg font-bold text-xs flex items-center justify-center p-2 border border-red-100"
+                                className="shrink-0 flex items-center gap-2 bg-white text-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border border-red-200 transition-all active:scale-95 shadow-xs ml-auto"
                             >
-                                <XCircleIcon className="h-4 w-4 me-1" />
+                                <XCircleIcon className="h-3.5 w-3.5" />
                                 {t('terminate')}
                             </button>
                         )}

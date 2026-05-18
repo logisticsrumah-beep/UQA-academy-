@@ -50,14 +50,17 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
     }
   }, [feeRecords, vehicle, currentUser, updateData, studentSheetName]);
 
-  const studentCourse = React.useMemo(() => 
-    workshops.find(w => w.subName === vehicle.courseName),
-  [workshops, vehicle.courseName]);
+  const studentCourses = React.useMemo(() => {
+    const names = String(vehicle.courseName || '').split(',').map(c => c.trim());
+    return workshops.filter(w => names.includes(w.subName));
+  }, [workshops, vehicle.courseName]);
 
   const duesDetails = React.useMemo(() => {
     if (vehicle.studentType !== 'Paid') return { totalDue: 0, pending: 0 };
     
-    const monthlyFee = parseFloat(String(studentCourse?.Monthlyfee || settings?.monthlyFee || '0'));
+    // Calculate based on first course found or sum if complex, but keeping it simple for now
+    const firstCourse = studentCourses[0];
+    const monthlyFee = parseFloat(String(firstCourse?.Monthlyfee || settings?.monthlyFee || '0'));
     const admissionFee = parseFloat(String(settings?.admissionFee || '500'));
     
     const admDate = new Date(vehicle.admissionDate);
@@ -85,7 +88,7 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
     const pending = Math.max(0, totalDue - totalPaid);
     
     return { totalDue, pending };
-  }, [vehicle, studentCourse, settings, feeRecords]);
+  }, [vehicle, studentCourses, settings, feeRecords]);
 
   const handleCreateFee = async (fee: Omit<FeeRecord, 'id'>) => {
     if (onCreateFee) {
@@ -140,7 +143,17 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
           <DetailItem label={t('camp')} value={camps.find(c => String(c.id) === String(vehicle.camps))?.name || vehicle.camps} />
           <DetailItem label={t('addressCity')} value={vehicle.address} />
           <DetailItem label={t('dateIn')} value={formatDate(vehicle.admissionDate)} />
-          <DetailItem label={t('course')} value={vehicle.courseName} />
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-green-500 uppercase tracking-wider">{t('course')}</span>
+            <div className="flex flex-wrap gap-1 mt-1">
+              {String(vehicle.courseName || '').split(',').map((c, i) => (
+                <span key={i} className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-black rounded-lg border border-green-200">
+                  {c.trim()}
+                </span>
+              ))}
+              {!vehicle.courseName && <span className="font-bold text-gray-800">-</span>}
+            </div>
+          </div>
           <DetailItem label="Class Type" value={vehicle.classType} />
           <DetailItem label={t('admissionType')} value={t(vehicle.studentType === 'Paid' ? 'admissionPaid' : 'admissionScholarship')} />
           <DetailItem label={t('admissionStatus')} value={vehicle['Admission status']} />
@@ -209,6 +222,7 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
                   <div key={`${fee.id}-${index}`} className="bg-white p-4 rounded-lg border border-green-100 shadow-sm flex justify-between items-center group">
                       <div className="flex-1">
                           <p className="font-bold text-gray-800">{formatMonth(fee.month)} - {formatDate(fee.date)}</p>
+                          <p className="text-xs font-black text-green-700 uppercase tracking-tighter">{fee.courseName || studentCourses[0]?.subName || '-'}</p>
                           <p className="text-xs text-gray-500">{t('receiptNo') || 'Receipt'}: <span className="font-mono font-bold text-green-600">{fee.receiptNumber || fee.receivingId}</span></p>
                           <p className="text-xs text-gray-500">{fee.feeType} | {fee.paymentMethod}</p>
                       </div>
@@ -244,6 +258,30 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
         >
           {currentUser?.role === 'Student' ? 'Request Edit' : t('edit')}
         </button>
+        {currentUser?.role !== 'Student' && vehicle.status !== 'Terminated' && (
+          <button 
+            onClick={async () => {
+                if (window.confirm(t('confirm_terminate'))) {
+                    try {
+                        const leaveDate = new Date().toISOString().split('T')[0];
+                        await updateData(studentSheetName, { 
+                            ...vehicle, 
+                            status: 'Terminated',
+                            leaveDate: leaveDate,
+                            leaveReason: 'Terminated by admin'
+                        });
+                        alert(t('alert_studentTerminated'));
+                        onBack();
+                    } catch (err) {
+                        alert(t('alert_terminateFailed'));
+                    }
+                }
+            }}
+            className="px-4 py-2 bg-orange-50 text-orange-600 border border-orange-100 rounded-lg text-sm font-bold hover:bg-orange-100 transition shadow-sm"
+          >
+            {t('terminate')}
+          </button>
+        )}
         {currentUser?.role !== 'Student' && (
           <button 
             onClick={() => onDelete(vehicle.id)}

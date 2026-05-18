@@ -86,7 +86,7 @@ export const FeeReceipt: React.FC<FeeReceiptProps> = ({ student, fee, settings, 
             <div className="border-s-4 border-green-600 ps-4">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Student Details</p>
               <p className="text-xl font-black text-gray-900">{student.name}</p>
-              <p className="text-sm font-bold text-gray-500">{student.rollNo} | {student.classType}</p>
+              <p className="text-sm font-bold text-gray-500">{student.rollNo} | {fee.courseName || student.courseName}</p>
             </div>
             <div className="sm:text-right">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Transaction Details</p>

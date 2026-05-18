@@ -118,7 +118,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const updatedUser = { ...currentUser, password: newPassword };
     
     try {
-        await data.updateData('Users', updatedUser);
+        if (currentUser.role === 'Student') {
+            // Find the student record to update
+            const student = data.students.find(s => s.id === currentUser.id);
+            if (student) {
+                await data.updateData(data.studentSheetName, { ...student, password: newPassword });
+            } else {
+                throw new Error("Student record not found for password change.");
+            }
+        } else {
+            await data.updateData('Users', updatedUser);
+        }
+        
         // Update the current user state
         setCurrentUser(updatedUser);
 

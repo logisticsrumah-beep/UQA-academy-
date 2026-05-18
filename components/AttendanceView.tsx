@@ -26,20 +26,58 @@ export const AttendanceView: React.FC = () => {
     );
 
     if (isStudent) {
+        const today = new Date().toISOString().split('T')[0];
+        const hasMarkedToday = attendance.some(a => a.studentId === currentUser?.id && a.date === today);
+        const pendingToday = attendance.some(a => a.studentId === currentUser?.id && a.date === today && a.approvalStatus === 'Pending');
+
+        const handleSelfMarkAttendance = async () => {
+            if (hasMarkedToday) return;
+            
+            setIsSaving(true);
+            try {
+                await createData('attendance', {
+                    id: generateId(),
+                    studentId: currentUser?.id,
+                    date: today,
+                    status: 'Present',
+                    approvalStatus: 'Pending'
+                });
+                alert('Attendance request submitted for approval!');
+            } catch (err) {
+                alert('Failed to submit attendance.');
+            } finally {
+                setIsSaving(false);
+            }
+        };
+
         return (
             <div className="p-4 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                     <h1 className="text-2xl md:text-4xl font-black text-gray-800">{t('attendance') || 'Attendance'}</h1>
-                    <button 
-                         onClick={() => {
-                             // Assuming we want to switch view to leaveRequests
-                             const event = new CustomEvent('set-active-view', { detail: 'leaveRequests' });
-                             window.dispatchEvent(event);
-                         }}
-                         className="bg-orange-100 text-orange-700 px-4 py-2 rounded-xl text-sm font-black hover:bg-orange-200 transition-colors shadow-sm"
-                    >
-                         Generate Leave Request
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                        <button 
+                             onClick={handleSelfMarkAttendance}
+                             disabled={isSaving || hasMarkedToday}
+                             className={`px-6 py-2 rounded-xl text-sm font-black transition-all shadow-sm flex items-center gap-2 ${
+                                hasMarkedToday 
+                                    ? (pendingToday ? 'bg-orange-100 text-orange-600' : 'bg-green-100 text-green-600')
+                                    : 'bg-green-600 text-white hover:bg-green-700 active:scale-95'
+                             }`}
+                        >
+                             {hasMarkedToday 
+                                ? (pendingToday ? 'Request Pending' : 'Marked Present') 
+                                : isSaving ? 'Submitting...' : 'Mark Present Today'}
+                        </button>
+                        <button 
+                             onClick={() => {
+                                 const event = new CustomEvent('set-active-view', { detail: 'leaveRequests' });
+                                 window.dispatchEvent(event);
+                             }}
+                             className="bg-orange-50 text-orange-600 px-4 py-2 rounded-xl text-sm font-black hover:bg-orange-100 transition-colors shadow-sm"
+                        >
+                             Generate Leave Request
+                        </button>
+                    </div>
                 </div>
                 <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 p-6">
                     <div className="flex items-center space-x-4 mb-6">
@@ -58,6 +96,7 @@ export const AttendanceView: React.FC = () => {
                                 <tr>
                                     <th className="px-6 py-4 text-left text-xs font-black text-gray-500 uppercase tracking-widest">Date</th>
                                     <th className="px-6 py-4 text-center text-xs font-black text-gray-500 uppercase tracking-widest">Status</th>
+                                    <th className="px-6 py-4 text-center text-xs font-black text-gray-500 uppercase tracking-widest">Approval</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -66,18 +105,27 @@ export const AttendanceView: React.FC = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-700">{formatDate(record.date)}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-center">
                                             <span className={`px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest ${
-                                                record.status === 'Present' ? 'bg-green-100 text-green-700' :
-                                                record.status === 'Absent' ? 'bg-red-100 text-red-700' :
-                                                'bg-orange-100 text-orange-700'
+                                                record.status === 'Present' ? 'bg-green-50 text-green-700' :
+                                                record.status === 'Absent' ? 'bg-red-50 text-red-700' :
+                                                'bg-orange-50 text-orange-700'
                                             }`}>
                                                 {record.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-center text-xs">
+                                            <span className={`font-black uppercase italic ${
+                                                record.approvalStatus === 'Pending' ? 'text-orange-500' :
+                                                record.approvalStatus === 'Approved' ? 'text-green-600' :
+                                                'text-red-500'
+                                            }`}>
+                                                {record.approvalStatus || 'Approved'}
                                             </span>
                                         </td>
                                     </tr>
                                 ))}
                                 {studentAttendance.length === 0 && (
                                     <tr>
-                                        <td colSpan={2} className="px-6 py-10 text-center text-gray-500 italic">No attendance records found.</td>
+                                        <td colSpan={3} className="px-6 py-10 text-center text-gray-500 italic">No attendance records found.</td>
                                     </tr>
                                 )}
                             </tbody>

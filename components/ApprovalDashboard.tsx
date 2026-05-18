@@ -1,22 +1,41 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
 import type { Student, FeeRecord, LeaveRequest } from '../types';
 import { formatDate } from '../utils/formatters';
 import { CheckIcon, XMarkIcon, ClockIcon } from './Icons';
 
 export const ApprovalDashboard: React.FC = () => {
   const { t } = useTranslation();
-  const { students, fees, leaveRequests, updateData, studentSheetName } = useData();
-  const [activeTab, setActiveTab] = useState<'edits' | 'fees' | 'leaves'>('edits');
+  const { currentUser } = useAuth();
+  const { students, fees, leaveRequests, attendance, updateData, studentSheetName } = useData();
+  const [activeTab, setActiveTab] = useState<'edits' | 'fees' | 'leaves' | 'attendance'>('edits');
+
+  // Helper to check if a student belongs to the current user's camp(s)
+  const isAccessible = (studentId: string) => {
+    if (!currentUser || currentUser.role === 'admin') return true;
+    if (!currentUser.Camps) return true;
+    
+    const student = students.find(s => s.id === studentId);
+    if (!student) return false;
+    
+    const userCamps = String(currentUser.Camps).split(',').map(c => c.trim().toLowerCase());
+    const studentCamp = String(student.camps).trim().toLowerCase();
+    
+    return userCamps.includes(studentCamp);
+  };
 
   // 1. Profile Edits
-  const pendingEdits = students.filter(s => s.pendingChanges && s.pendingChanges.trim() !== '');
+  const pendingEdits = students.filter(s => 
+    s.pendingChanges && 
+    s.pendingChanges.trim() !== '' && 
+    isAccessible(s.id)
+  );
 
   const handleApproveEdit = async (student: Student) => {
     try {
       const updatedData = JSON.parse(student.pendingChanges!);
-      // Ensure we keep the ID and clear the pendingChanges field
       const finalStudent = { ...updatedData, id: student.id, pendingChanges: '' };
       await updateData(studentSheetName, finalStudent);
       alert("Profile update approved!");
@@ -37,7 +56,7 @@ export const ApprovalDashboard: React.FC = () => {
   };
 
   // 2. Fee Requests
-  const pendingFees = fees.filter(f => f.status === 'Pending');
+  const pendingFees = fees.filter(f => f.status === 'Pending' && isAccessible(f.studentId));
 
   const handleApproveFee = async (fee: FeeRecord) => {
     await updateData('fees', { ...fee, status: 'Approved', approvedAt: new Date().toISOString() });
@@ -50,17 +69,14 @@ export const ApprovalDashboard: React.FC = () => {
   };
 
   // 3. Leave Requests
-  const pendingLeaves = leaveRequests.filter(l => l.status === 'Pending');
+  const pendingLeaves = leaveRequests.filter(l => l.status === 'Pending' && isAccessible(l.studentId));
 
   const handleApproveLeave = async (leave: LeaveRequest) => {
     await updateData('leave_requests', { ...leave, status: 'Approved', approvedAt: new Date().toISOString() });
-    
-    // Also update student status to 'Leave'? The user might want that.
     const student = students.find(s => s.id === leave.studentId);
     if (student) {
         await updateData(studentSheetName, { ...student, status: 'Leave', leaveDate: leave.startDate, leaveReason: leave.reason });
     }
-    
     alert("Leave request approved!");
   };
 
@@ -69,20 +85,34 @@ export const ApprovalDashboard: React.FC = () => {
     alert("Leave request rejected.");
   };
 
+  // 4. Attendance Requests
+  const pendingAttendance = attendance.filter(a => a.approvalStatus === 'Pending' && isAccessible(a.studentId));
+
+  const handleApproveAttendance = async (record: any) => {
+    await updateData('attendance', { ...record, approvalStatus: 'Approved' });
+    alert("Attendance approved!");
+  };
+
+  const handleRejectAttendance = async (record: any) => {
+    await updateData('attendance', { ...record, approvalStatus: 'Rejected' });
+    alert("Attendance rejected.");
+  };
+
   return (
     <div className="p-4 md:p-8">
       <h1 className="text-2xl md:text-4xl font-black text-gray-800 mb-8 uppercase tracking-tight">Approvals Dashboard</h1>
       
-      <div className="flex space-x-2 mb-8 bg-gray-200 p-1 rounded-xl w-fit">
+      <div className="flex space-x-2 mb-8 bg-gray-200 p-1 rounded-xl w-fit overflow-x-auto no-scrollbar">
         {[
           { id: 'edits', label: 'Profile Edits', count: pendingEdits.length },
           { id: 'fees', label: 'Fee Payments', count: pendingFees.length },
-          { id: 'leaves', label: 'Leave Requests', count: pendingLeaves.length }
+          { id: 'leaves', label: 'Leave Requests', count: pendingLeaves.length },
+          { id: 'attendance', label: 'Attendance', count: pendingAttendance.length }
         ].map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`px-6 py-2.5 rounded-lg text-sm font-black transition-all flex items-center gap-2 ${
+            className={`px-6 py-2.5 rounded-lg text-sm font-black transition-all flex items-center gap-2 shrink-0 ${
               activeTab === tab.id 
                 ? 'bg-white text-green-700 shadow-sm' 
                 : 'text-gray-500 hover:text-gray-700'
@@ -179,6 +209,28 @@ export const ApprovalDashboard: React.FC = () => {
               </div>
             );
           }) : <EmptyState message="No pending leave requests." />
+        )}
+
+        {activeTab === 'attendance' && (
+          pendingAttendance.length > 0 ? pendingAttendance.map(record => {
+            const student = students.find(s => s.id === record.studentId);
+            return (
+              <div key={record.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 animate-fade-in flex justify-between items-center">
+                <div className="flex items-center gap-4">
+                  <div className="bg-green-100 p-2 rounded-full"><ClockIcon className="h-6 w-6 text-green-600" /></div>
+                  <div>
+                    <h3 className="font-black text-gray-900">{student?.name || 'Unknown Student'}</h3>
+                    <p className="text-sm font-bold text-green-600">{formatDate(record.date)}</p>
+                    <p className="text-[10px] text-gray-400 font-mono italic uppercase tracking-widest">{record.status} Request</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => handleApproveAttendance(record)} className="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-black shadow-md hover:bg-green-700 transition-all uppercase tracking-widest">Approve</button>
+                  <button onClick={() => handleRejectAttendance(record)} className="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-xs font-black hover:bg-red-600 hover:text-white transition-all uppercase tracking-widest">Reject</button>
+                </div>
+              </div>
+            );
+          }) : <EmptyState message="No pending attendance requests." />
         )}
       </div>
     </div>
