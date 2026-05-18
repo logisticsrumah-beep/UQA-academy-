@@ -91,7 +91,10 @@ export interface Workshop {
   foreman: string;
   location: string;
   arabicName?: string;
-  Monthlyfee?: string;
+  Monthlyfee?: string | number;
+  DIscountperstage?: string | number;
+  DIscountamount?: string | number;
+  netAmount?: string | number;
 }
 
 export type Course = Workshop;

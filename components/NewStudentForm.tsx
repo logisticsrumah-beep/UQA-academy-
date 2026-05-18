@@ -33,6 +33,7 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
   const [relationship, setRelationship] = useState('');
   const [contactNumber, setContactNumber] = useState('');
   const [status, setStatus] = useState<Student['status']>('New Admission');
+  const [admissionStatus, setAdmissionStatus] = useState<string>('Pending');
   const [studentType, setStudentType] = useState<Student['studentType']>('Paid');
   const [fatherName, setFatherName] = useState('');
   const [password, setPassword] = useState('123');
@@ -107,6 +108,7 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
         setRelationship(vehicleToEdit.relationship || '');
         setContactNumber(vehicleToEdit.contactNumber || '');
         setStatus(vehicleToEdit.status || 'New Admission');
+        setAdmissionStatus(vehicleToEdit['Admission status'] || 'Pending');
         setStudentType(vehicleToEdit.studentType || 'Paid');
         setFatherName(vehicleToEdit.fatherName || '');
         setPassword(vehicleToEdit.password || '123');
@@ -119,6 +121,14 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
     if (!name ) {
         alert(t('alert_fillRequiredFields'));
         return;
+    }
+
+    let finalStatus = status;
+    let finalAdmissionStatus = admissionStatus;
+    
+    if (studentType === 'Scholarship') {
+        finalStatus = 'Active';
+        finalAdmissionStatus = 'Done';
     }
 
     const studentData: Omit<Student, 'id'> = { 
@@ -135,11 +145,11 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
         contactPerson,
         relationship,
         contactNumber,
-        status,
+        status: finalStatus,
         studentType,
         camps,
         password: password || '123',
-        'Admission status': vehicleToEdit?.['Admission status'] || 'Pending',
+        'Admission status': finalAdmissionStatus as any,
         performanceFeedback: vehicleToEdit?.performanceFeedback || '',
         behaviorRating: vehicleToEdit?.behaviorRating || '',
         leaveDate: vehicleToEdit?.leaveDate || '',
@@ -341,6 +351,17 @@ export const NewStudentForm: React.FC<NewStudentFormProps> = ({ onClose, addStud
               >
                 <option value="Paid">{t('admissionPaid')}</option>
                 <option value="Scholarship">{t('admissionScholarship')}</option>
+              </select>
+            </div>
+            <div className={isEditMode ? "" : "hidden"}>
+              <label className="block text-sm font-medium text-gray-700">Admission Status</label>
+              <select
+                value={admissionStatus}
+                onChange={(e) => setAdmissionStatus(e.target.value)}
+                className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm"
+              >
+                <option value="Pending">Pending</option>
+                <option value="Done">Done</option>
               </select>
             </div>
             <div className={isEditMode ? "" : "hidden"}>

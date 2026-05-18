@@ -43,6 +43,7 @@ export const StudentList: React.FC<StudentListProps> = ({
   const [statusFilter, setStatusFilter] = useState('');
   const [admissionStatusFilter, setAdmissionStatusFilter] = useState('');
   const [courseFilter, setCourseFilter] = useState('');
+  const [classTypeFilter, setClassTypeFilter] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [printingStudent, setPrintingStudent] = useState<Student | null>(null);
@@ -142,7 +143,11 @@ export const StudentList: React.FC<StudentListProps> = ({
       return false;
     }
 
-    if (courseFilter && v.classType !== courseFilter) {
+    if (courseFilter && v.courseName !== courseFilter) {
+      return false;
+    }
+
+    if (classTypeFilter && v.classType !== classTypeFilter) {
       return false;
     }
 
@@ -176,13 +181,15 @@ export const StudentList: React.FC<StudentListProps> = ({
       <div className="flex flex-col mb-8 space-y-4 text-gray-800">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
           <h1 className="text-2xl md:text-4xl font-bold bg-clip-text text-transparent bg-linear-to-r from-green-700 to-green-900">{overridenTitle || t('students')}</h1>
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center bg-green-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-green-700 transition-all transform active:scale-95"
-          >
-            <PlusIcon className="h-5 w-5 me-2" />
-            {t('addNewStudent')}
-          </button>
+          {currentUser?.role !== 'Student' && (
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center justify-center bg-green-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-green-700 transition-all transform active:scale-95"
+            >
+              <PlusIcon className="h-5 w-5 me-2" />
+              {t('addNewStudent')}
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
@@ -249,6 +256,17 @@ export const StudentList: React.FC<StudentListProps> = ({
             {workshops.map(course => (
               <option key={course.id} value={course.subName}>{course.subName}</option>
             ))}
+          </select>
+
+          {/* Class Type Filter */}
+          <select
+            value={classTypeFilter}
+            onChange={(e) => setClassTypeFilter(e.target.value)}
+            className="p-2 border border-gray-300 rounded-md bg-white text-sm focus:ring-2 focus:ring-green-500 transition-all outline-hidden"
+          >
+            <option value="">Class Type: All</option>
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
           </select>
         </div>
       </div>

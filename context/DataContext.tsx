@@ -91,7 +91,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         behaviorRating: v.behaviorRating || '',
         leaveDate: v.leaveDate || '',
         leaveReason: v.leaveReason || '',
-        password: v.pwassward || v.password || v.Password || '',
+        password: String(v.password || v.pwassward || v.Password || v.PW || '').trim(),
         'Admission status': v['Admission status'] || v.admissionStatus || 'Pending',
         camps: v.camps || v.camp || '',
         pendingChanges: v.pendingChanges || '',
@@ -106,6 +106,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         location: w.location || '',
         arabicName: w.arabicName || '',
         Monthlyfee: w.Monthlyfee || w.monthlyFee || w.monthlyfee || '',
+        DIscountperstage: w.DIscountperstage || w.discountPerStage || '',
+        DIscountamount: w.DIscountamount || w.discountAmount || '',
+        netAmount: w.netAmount || w.NetAmount || w['net amount'] || '',
       }));
       setWorkshops(parsedWorkshops);
       

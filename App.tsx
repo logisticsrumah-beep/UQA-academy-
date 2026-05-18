@@ -256,10 +256,14 @@ const AppContent: React.FC = () => {
     };
     const result = await createData('fees', newFee);
     
-    if (fee.feeType === 'Admission Fee' || fee.feeType === 'All Dues') {
+    if (fee.feeType?.includes('Admission Fee') || fee.feeType?.includes('All Dues')) {
        const student = students.find(s => s.id === fee.studentId);
-       if (student && student['Admission status'] === 'Pending') {
-          await updateData(studentSheetName, { ...student, status: 'Active', 'Admission status': 'Done' });
+       if (student) {
+          await updateData(studentSheetName, { 
+            ...student, 
+            status: 'Active', 
+            'Admission status': 'Done' 
+          });
        }
     }
     
@@ -524,31 +528,41 @@ const AppContent: React.FC = () => {
                 <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-6">{t('dashboard_title')}</h1>
  
                 {/* Notifications for overdue fees */}
-                {new Date().getDate() > 5 && overdueStudents.length > 0 && (
-                    <div className="mb-6 space-y-2">
-                        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm animate-fade-in-up">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center cursor-pointer flex-1" onClick={() => setShowOverdueModal(true)}>
-                                    <ClockIcon className="h-5 w-5 text-red-500 me-3" />
-                                    <div>
-                                        <p className="text-red-700 font-bold">
-                                            {language === 'ur' 
-                                                ? 'کچھ طلباء کی فیس واجب الادا ہے (تاریخ 5 کے بعد)۔' 
-                                                : `Monthly fees are overdue for some students (after 5th of ${new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date())}).`}
-                                        </p>
-                                        <p className="text-red-600 text-xs font-bold underline">Click for details</p>
+                {(() => {
+                    const isStudent = currentUser?.role === 'Student';
+                    const relevantOverdue = isStudent 
+                        ? overdueStudents.filter(s => s.id === currentUser.id)
+                        : overdueStudents;
+
+                    if (new Date().getDate() > 5 && relevantOverdue.length > 0) {
+                        return (
+                            <div className="mb-6 space-y-2">
+                                <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm animate-fade-in-up">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center cursor-pointer flex-1" onClick={() => setShowOverdueModal(true)}>
+                                            <ClockIcon className="h-5 w-5 text-red-500 me-3" />
+                                            <div>
+                                                <p className="text-red-700 font-bold">
+                                                    {isStudent 
+                                                        ? (language === 'ur' ? 'آپ کی ماہانہ فیس واجب الادا ہے' : 'Your monthly fee is overdue.')
+                                                        : (language === 'ur' ? 'کچھ طلباء کی فیس واجب الادا ہے (تاریخ 5 کے بعد)۔' : `Monthly fees are overdue for ${relevantOverdue.length} students.`)}
+                                                </p>
+                                                <p className="text-red-600 text-xs font-bold underline">Click for details</p>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={() => handleSetActiveView(isStudent ? 'feeRequests' : 'payFee')}
+                                            className="bg-red-600 text-white px-4 py-1 rounded-lg text-sm font-bold hover:bg-red-700 transition-colors shadow-sm"
+                                        >
+                                            {isStudent ? 'Submit Pay Request' : t('payFee')}
+                                        </button>
                                     </div>
                                 </div>
-                                <button 
-                                    onClick={() => handleSetActiveView('payFee')}
-                                    className="bg-red-600 text-white px-4 py-1 rounded-lg text-sm font-bold hover:bg-red-700 transition-colors shadow-sm"
-                                >
-                                    {t('payFee')}
-                                </button>
                             </div>
-                        </div>
-                    </div>
-                )}
+                        );
+                    }
+                    return null;
+                })()}
  
                 <div className="mb-8 bg-white p-6 rounded-xl shadow-md">
                     {!selectedVehicle ? (
@@ -781,12 +795,12 @@ const AppContent: React.FC = () => {
                             <button 
                                 onClick={() => {
                                     setSearchVehicleQuery(s.name);
-                                    handleSetActiveView('payFee');
+                                    handleSetActiveView(currentUser?.role === 'Student' ? 'feeRequests' : 'payFee');
                                     setShowOverdueModal(false);
                                 }}
                                 className="bg-red-600 text-white px-3 py-1 rounded-lg text-xs font-bold"
                             >
-                                Collect
+                                {currentUser?.role === 'Student' ? 'Pay' : 'Collect'}
                             </button>
                         </div>
                     ))}

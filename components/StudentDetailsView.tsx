@@ -27,10 +27,28 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const { currentUser } = useAuth();
-  const { createData, settings, camps, workshops, fees: allFees } = useData();
+  const { createData, updateData, studentSheetName, settings, camps, workshops, fees: allFees } = useData();
   const [activeTab, setActiveTab] = useState<'details' | 'fees'>('details');
   const [isFeeModalOpen, setIsFeeModalOpen] = useState(false);
   const [selectedFeeForReceipt, setSelectedFeeForReceipt] = useState<FeeRecord | null>(null);
+
+  // Auto-approve if fees found but status is pending
+  React.useEffect(() => {
+    if (vehicle['Admission status'] === 'Pending' && currentUser?.role !== 'Student') {
+        const hasPaidAdmission = feeRecords.some(f => 
+            f.status === 'Approved' && 
+            (f.feeType?.includes('Admission Fee') || f.feeType?.includes('All Dues'))
+        );
+        
+        if (hasPaidAdmission) {
+            updateData(studentSheetName, { 
+                ...vehicle, 
+                status: 'Active', 
+                'Admission status': 'Done' 
+            });
+        }
+    }
+  }, [feeRecords, vehicle, currentUser, updateData, studentSheetName]);
 
   const studentCourse = React.useMemo(() => 
     workshops.find(w => w.subName === vehicle.courseName),
@@ -39,8 +57,8 @@ export const StudentDetailsView: React.FC<StudentDetailsViewProps> = ({
   const duesDetails = React.useMemo(() => {
     if (vehicle.studentType !== 'Paid') return { totalDue: 0, pending: 0 };
     
-    const monthlyFee = parseFloat(studentCourse?.Monthlyfee || settings?.monthlyFee || '0');
-    const admissionFee = parseFloat(settings?.admissionFee || '500');
+    const monthlyFee = parseFloat(String(studentCourse?.Monthlyfee || settings?.monthlyFee || '0'));
+    const admissionFee = parseFloat(String(settings?.admissionFee || '500'));
     
     const admDate = new Date(vehicle.admissionDate);
     if (isNaN(admDate.getTime())) return { totalDue: 0, pending: 0 };

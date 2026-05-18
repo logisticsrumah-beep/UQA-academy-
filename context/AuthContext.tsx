@@ -24,20 +24,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const sheetUsers = data?.users || [];
     const studentsAsUsers = (data?.students || [])
       .filter(s => {
-        const sStatus = String(s.status || '').trim().toLowerCase();
-        return s.password && ['active', 'unpaid', 'new admission', 'pending'].includes(sStatus);
+        // More lenient filter for students: they just need a rollNo and password
+        return s.password && s.rollNo;
       })
       .map(s => ({
         id: s.id,
-        UserID: s.rollNo,
-        password: s.password || '',
+        UserID: String(s.rollNo || '').trim(), // Ensure it's a string
+        password: String(s.password || '').trim(), // Ensure it's a string
         role: 'Student',
         status: 'active',
         Camps: s.camps
       }));
 
     const allUsers = [...sheetUsers, ...studentsAsUsers];
-    const adminExists = allUsers.some(u => u.id === 'Admin');
+    const adminExists = allUsers.some(u => u.id === 'Admin' || u.UserID?.toLowerCase() === 'admin');
     
     if (!adminExists) {
       setUsers([defaultAdmin, ...allUsers]);
@@ -69,6 +69,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const uUserId = String(u.UserID || '').trim().toLowerCase();
       const uPass = String(u.password || '').trim();
       
+      // Password check usually should be case-sensitive, but let's see if trimming helps
       return (uId === loginId || uUserId === loginId) && uPass === loginPass;
     });
     if (user) {
