@@ -145,13 +145,21 @@ export const FeeFormModal: React.FC<FeeFormModalProps> = ({ student, onClose, on
         ? selectedFees.map(f => f === 'Other Fee' ? otherFeeLabel || 'Other' : f).join(', ')
         : selectedFees.join(', ');
 
+      // Determine what to save in the Course column
+      let displayCourseName = student.courseName;
+      if (selectedFees.includes('Admission Fee') && !selectedFees.includes('Monthly Fee')) {
+          displayCourseName = 'Admission';
+      } else if (selectedFees.includes('Admission Fee') && selectedFees.includes('Monthly Fee')) {
+          displayCourseName = `Admission + ${student.courseName}`;
+      }
+
       const feeData: Omit<FeeRecord, 'id'> = {
         studentId: student.id,
         amount,
         date,
         time: new Date().toLocaleTimeString(),
         month,
-        courseName: student.courseName,
+        courseName: displayCourseName,
         receivingId: receiptNumber,
         receiptNumber: receiptNumber,
         feeType: feeTypeStr,

@@ -1,12 +1,12 @@
 const TABS_CONFIG = {
-  'courses': ['id', 'subName', 'foreman', 'location', 'arabicName', 'Monthlyfee', 'DIscountperstage', 'DIscountamount', 'netAmount'],
-  'students': ['id', 'rollNo', 'name', 'gender', 'fatherName', 'dob', 'address', 'coursename', 'classType', 'admissionDate', 'photo', 'contactNumber', 'password', 'Admission status', 'status', 'studentType', 'leaveDate', 'leaveReason', 'camps', 'pendingChanges'],
+  'students': ['id', 'rollNo', 'name', 'gender', 'fatherName', 'dob', 'address', 'Coursename', 'classType', 'admissionDate', 'photo', 'contactPerson', 'relationship', 'contactNumber', 'password', 'Admission status', 'status', 'studentType', 'leaveDate', 'leaveReason', 'behaviorRating', 'performanceFeedback', 'camps'],
+  'fees': ['id', 'studentId', 'amount', 'date', 'time', 'month', 'Coursename', 'receivingId', 'feeType', 'status', 'paymentMethod', 'bankName', 'transactionId', 'Account #', 'remarks', 'requestedAt', 'approvedAt', 'receiptNumber'],
+  'courses': ['id', 'subName', 'foreman', 'location', 'arabicName', 'Monthlyfee', 'DIscountperstage', 'DIscountamount', 'net amount'],
+  'camps': ['id', 'name', 'type', 'siteManager', 'hasClassroom'],
   'attendance': ['id', 'studentId', 'date', 'status', 'approvalStatus'],
   'results': ['id', 'studentId', 'subject', 'marks', 'totalMarks', 'date'],
-  'fees': ['id', 'studentId', 'amount', 'date', 'time', 'month', 'receivingId', 'feeType', 'status', 'paymentMethod', 'bankName', 'transactionId', 'remarks', 'requestedAt', 'approvedAt', 'receiptNumber', 'Course'],
-  'users': ['id', 'UserID', 'password', 'role', 'Camps', 'status'],
-  'camps': ['id', 'name', 'type', 'siteManager', 'hasClassroom'],
-  'setting': ['admissionFee', 'monthlyFee', 'lastRollNumber', 'lastReceiptNumber', 'googleSheetUrl']
+  'setting': ['admissionFee', 'monthlyFee', 'lastRollNumber', 'lastReceiptNumber', 'googleSheetUrl'],
+  'users': ['id', 'UserID', 'password', 'role', 'Camps', 'status']
 };
 
 const TABS = Object.keys(TABS_CONFIG);

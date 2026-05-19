@@ -1,7 +1,7 @@
 import type { Student, Workshop, User } from '../types';
 
 // Use cast to any to avoid TS error while maintaining standard Vite pattern
-const SCRIPT_URL = ((import.meta as any).env.VITE_SHEETDB_URL || 'https://script.google.com/macros/s/AKfycby5YX_PvT0pA8kOeqRswU92_cn3MjVvJlpHk_0257lRivTX0MIXKSkE8mX9zNdlVMY_/exec').trim();
+const SCRIPT_URL = ((import.meta as any).env.VITE_SHEETDB_URL || 'https://script.google.com/macros/s/AKfycbw2v4QqZoH5TWvN575oLucFrWUoEFEfgcPovHpavIksh2XJBP98uMrzsjT8AbzkItA/exec').trim();
 
 export const getAllData = async () => {
   try {

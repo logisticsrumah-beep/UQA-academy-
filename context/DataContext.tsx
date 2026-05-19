@@ -184,23 +184,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const sheetNameLower = sheetName.toLowerCase();
     
     if (sheetNameLower === studentSheetName.toLowerCase() || sheetNameLower === 'students') {
-        const val = payload.courseName || payload.coursename || '';
-        finalPayload.coursename = val;
+        const val = payload.courseName || payload.Coursename || payload.coursename || '';
         finalPayload.Coursename = val;
-        finalPayload.courseName = val;
-        finalPayload['Course Name'] = val;
         
         const cVal = payload.camps || payload.Camps || '';
         finalPayload.camps = cVal;
-        finalPayload.Camps = cVal;
     }
     
     if (sheetNameLower === 'fees') {
-        const val = payload.courseName || payload.Course || '';
-        finalPayload.Course = val;
-        finalPayload.course = val;
-        finalPayload.courseName = val;
-        finalPayload.CourseName = val;
+        const val = payload.courseName || payload.Coursename || payload.Course || '';
+        finalPayload.Coursename = val;
+        
+        const acc = payload.bankAccount || payload['Account #'] || '';
+        finalPayload['Account #'] = acc;
     }
 
     const result = await createRecord(finalPayload, sheetName);
@@ -214,23 +210,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const sheetNameLower = sheetName.toLowerCase();
 
     if (sheetNameLower === studentSheetName.toLowerCase() || sheetNameLower === 'students') {
-        const val = payload.courseName || payload.coursename || '';
-        finalPayload.coursename = val;
+        const val = payload.courseName || payload.Coursename || payload.coursename || '';
         finalPayload.Coursename = val;
-        finalPayload.courseName = val;
-        finalPayload['Course Name'] = val;
         
         const cVal = payload.camps || payload.Camps || '';
         finalPayload.camps = cVal;
-        finalPayload.Camps = cVal;
     }
     
     if (sheetNameLower === 'fees') {
-        const val = payload.courseName || payload.Course || '';
-        finalPayload.Course = val;
-        finalPayload.course = val;
-        finalPayload.courseName = val;
-        finalPayload.CourseName = val;
+        const val = payload.courseName || payload.Coursename || payload.Course || '';
+        finalPayload.Coursename = val;
+        
+        const acc = payload.bankAccount || payload['Account #'] || '';
+        finalPayload['Account #'] = acc;
     }
 
     const result = await updateRecord(finalPayload, sheetName);
